@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Dashboard</title>
+    <style>
+        /* Reset e configurações básicas */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        /* Container Principal */
+        .dashboard-container {
+            min-height: 100vh;
+        }
+
+        /* Header (Cores e Estilo do Menu) */
+        .main-header {
+            background: linear-gradient(135deg, #1a3c27 0%, #2d5e40 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        /* Logo Style (Copiado do Gerenciar Usuários) */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo-img img {
+            width: 50px;
+            height: 25px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+        
+        /* Navegação */
+        .main-nav {
+            display: flex;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 6px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-weight: 600; /* Destaque para o item ativo */
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            margin-left: 10px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Conteúdo Principal */
+        .dashboard-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 50px 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Cards Gerais */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid #f1f5f9;
+            padding: 40px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-card h2 {
+            font-size: 36px; /* Tamanho ajustado para ser o "título da página" */
+            font-weight: 700;
+            color: #1a3c27;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-card p {
+            color: #64748b;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        /* Grid de Resumo */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+            padding-top: 40px; /* Adiciona um espaçamento acima do grid */
+            border-top: 2px solid #f1f5f9;
+        }
+
+        .summary-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: left;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+
+        .summary-card:hover {
+            border-color: #2d5e40;
+            background: #f8fafc;
+        }
+
+        .summary-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        .summary-number {
+            font-size: 48px;
+            font-weight: 800;
+            color: #2d5e40;
+            line-height: 1;
+        }
+
+        /* Animações */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsividade */
+        @media (max-width: 968px) {
+            .header-content {
+                flex-direction: column;
+                height: auto;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .main-nav {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-card {
+                padding: 30px;
+            }
+
+            .welcome-card h2 {
+                font-size: 28px;
+            }
+            
+            .dashboard-content {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="main-header">
+            <div class="header-content">
+                <div class="logo-container">
+                    <div class="logo-img">
+                        <img src="./assets/img/logo.png" alt="Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🌿'; this.parentElement.style.fontSize='20px';">
+                    </div>
+                    <div class="logo-text">Infobin Admin</div>
+                </div>
+                <nav class="main-nav">
+                    <a href="dashboard.html" class="nav-item active">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10v11h18V10M3 10l9-7 9 7M3 10h18"></path>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="locais.html" class="nav-item">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Gerenciar Locais
+                    </a>
+                    <a href="usuarios.html" class="nav-item">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14c-4.418 0-8 2.239-8 5v2h16v-2c0-2.761-3.582-5-8-5z"></path>
+                        </svg>
+                        Gerenciar Usuários
+                    </a>
+                    <a href="avaliacoes.html" class="nav-item">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4M4 19h4m5-15l2 2m0 0l2 2M15 17l2-2m0 0l2-2M15 17h6M19 5h-4M5 13h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
+                        </svg>
+                        Moderar Avaliações
+                    </a>
+                    <a href="#" id="logout-btn" class="nav-item logout-btn">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        Sair
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="card welcome-card">
+                <h2>Bem-vindo(a), Administrador! 👋</h2>
+                <p>Use o menu superior para navegar e gerenciar os pontos de coleta, usuários e avaliações do sistema. Acompanhe as principais métricas abaixo:</p>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/auth.js"></script>
+    <script>
+        // Lógica de logout com animação
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            // Animação de saída
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => {
+                localStorage.removeItem('adminToken');
+                window.location.href = 'login.html';
+            }, 300);
+        });
+
+        // Adicionando a animação de entrada do card
+        document.addEventListener('DOMContentLoaded', function() {
+            const card = document.querySelector('.welcome-card');
+            if (card) {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+
+                // Força a animação de entrada no carregamento da página
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 50);
+            }
+        });
+    </script>
+</body> 
+</html>

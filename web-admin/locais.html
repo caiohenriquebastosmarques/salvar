@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Gerenciar Locais</title>
+    <style>
+        /* Reset e configurações básicas */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        /* Container Principal */
+        .dashboard-container {
+            min-height: 100vh;
+        }
+
+        /* Header (Cores e Estilo do Menu) */
+        .main-header {
+            background: linear-gradient(135deg, #1a3c27 0%, #2d5e40 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        /* Logo Style */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo-img img {
+            width: 50px;
+            height: 25px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+        
+        /* Navegação */
+        .main-nav {
+            display: flex;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 6px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            margin-left: 10px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Conteúdo Principal */
+        .dashboard-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 50px 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Título da Página */
+        .page-header {
+            margin-bottom: 30px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .page-header h2 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a3c27;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        /* Cards e Formulários */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid #f1f5f9;
+            padding: 40px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-container h3, .table-container h3 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d5e40;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        
+        .section-group {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-group h4 {
+            font-size: 18px;
+            color: #1a3c27;
+            border-left: 4px solid #4a9e69;
+            padding-left: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input[type="text"],
+        .input-group input[type="email"],
+        .input-group input[type="tel"],
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #2d5e40;
+            box-shadow: 0 0 0 3px rgba(45, 94, 64, 0.2);
+        }
+
+        .input-grid-2-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .input-grid-3-cols {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .form-actions {
+            margin-top: 40px;
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .primary-btn, .secondary-btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .primary-btn {
+            background: #2d5e40;
+            color: white;
+        }
+        
+        .primary-btn:hover {
+            background: #1a3c27;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .secondary-btn {
+            background: #e2e8f0;
+            color: #475569;
+        }
+        
+        .secondary-btn:hover {
+            background: #cbd5e1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .spacer {
+            height: 30px;
+        }
+
+        /* Tabela */
+        .table-container {
+            padding: 40px;
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            white-space: nowrap; /* Impede a quebra de linha em colunas */
+        }
+
+        .data-table thead th {
+            text-align: left;
+            padding: 15px;
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid #cbd5e1;
+            text-transform: uppercase;
+        }
+
+        .data-table tbody tr {
+            transition: background-color 0.3s ease;
+        }
+        
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #e2e8f0;
+        }
+        
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 14px;
+        }
+        
+        .data-table .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .data-table .action-btn {
+            padding: 8px;
+            border-radius: 6px;
+            background: #4a9e69;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .data-table .action-btn.edit-btn {
+            background: #4a9e69;
+        }
+        
+        .data-table .action-btn.edit-btn:hover {
+            background: #3c825a;
+        }
+
+        .data-table .action-btn.delete-btn {
+            background: #dc2626;
+        }
+        
+        .data-table .action-btn.delete-btn:hover {
+            background: #b91c1c;
+        }
+
+        .info-message {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #2d5e40 0%, #3a7450 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(45, 94, 64, 0.3);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 94, 64, 0.4);
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .secondary-btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .edit-btn {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .edit-btn:hover {
+            background: #bfdbfe;
+            transform: translateY(-1px);
+        }
+
+        .delete-btn {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+            transform: translateY(-1px);
+        }
+        /* Animações */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsividade */
+        @media (max-width: 968px) {
+            .header-content {
+                flex-direction: column;
+                height: auto;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .main-nav {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .card {
+                padding: 30px;
+            }
+
+            .page-header h2 {
+                font-size: 28px;
+            }
+            
+            .dashboard-content {
+                padding: 40px 20px;
+            }
+            
+            .input-grid-2-cols, .input-grid-3-cols {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="main-header">
+            <div class="header-content">
+                <div class="logo-container">
+                    <div class="logo-img">
+                        <img src="./assets/img/logo.png" alt="Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🌿'; this.parentElement.style.fontSize='20px';">
+                    </div>
+                    <div class="logo-text">Infobin Admin</div>
+                </div>
+                <nav class="main-nav">
+                    <a href="dashboard.html" class="nav-item">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10v11h18V10M3 10l9-7 9 7M3 10h18"></path>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="locais.html" class="nav-item active">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Gerenciar Locais
+                    </a>
+                    <a href="usuarios.html" class="nav-item">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14c-4.418 0-8 2.239-8 5v2h16v-2c0-2.761-3.582-5-8-5z"></path>
+                        </svg>
+                        Gerenciar Usuários
+                    </a>
+                    <a href="avaliacoes.html" class="nav-item">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4M4 19h4m5-15l2 2m0 0l2 2M15 17l2-2m0 0l2-2M15 17h6M19 5h-4M5 13h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2z"></path>
+                        </svg>
+                        Moderar Avaliações
+                    </a>
+                    <a href="#" id="logout-btn" class="nav-item logout-btn">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        Sair
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="page-header">
+                <h2>Gerenciar Locais</h2>
+            </div>
+            
+            <form id="local-form" class="form-container card">
+                <h3 class="form-title-secondary">Adicionar Novo Local</h3>
+                <input type="hidden" id="local-id">
+                
+                <div class="form-grid">
+                    <div class="section-group">
+                        <h4>Informações Básicas</h4>
+                        <div class="input-group">
+                            <label for="nome">Nome do Local</label>
+                            <input type="text" id="nome" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="telefone">Telefone</label>
+                            <input type="tel" id="telefone">
+                        </div>
+                        <div class="input-group">
+                            <label for="funcionamento">Funcionamento</label>
+                            <input type="text" id="funcionamento">
+                        </div>
+                        <div class="input-group">
+                            <label for="descricao">Descrição</label>
+                            <textarea id="descricao" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="section-group">
+                        <h4>Localização e Coordenadas</h4>
+                        <div class="input-grid-2-cols">
+                            <div class="input-group">
+                                <label for="latitude">Latitude</label>
+                                <input type="text" id="latitude">
+                            </div>
+                            <div class="input-group">
+                                <label for="longitude">Longitude</label>
+                                <input type="text" id="longitude">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="rua">Rua</label>
+                            <input type="text" id="rua">
+                        </div>
+                        <div class="input-grid-3-cols">
+                            <div class="input-group">
+                                <label for="numero">Número</label>
+                                <input type="text" id="numero">
+                            </div>
+                            <div class="input-group">
+                                <label for="cep">CEP</label>
+                                <input type="text" id="cep">
+                            </div>
+                            <div class="input-group">
+                                <label for="bairro">Bairro</label>
+                                <input type="text" id="bairro">
+                            </div>
+                        </div>
+                        <div class="input-grid-3-cols">
+                            <div class="input-group">
+                                <label for="cidade">Cidade</label>
+                                <input type="text" id="cidade">
+                            </div>
+                            <div class="input-group">
+                                <label for="estado">Estado</label>
+                                <input type="text" id="estado">
+                            </div>
+                            <div class="input-group">
+                                <label for="pais">País</label>
+                                <input type="text" id="pais" value="Brasil">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="complemento">Complemento</label>
+                            <input type="text" id="complemento">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn">Salvar Local</button>
+                    <button type="button" class="secondary-btn" id="cancel-edit-btn-local" style="display: none;">Cancelar Edição</button>
+                </div>
+            </form>
+
+            <div class="spacer"></div>
+            
+            <section class="table-container card">
+                <h3>Locais Cadastrados</h3>
+                <table id="locais-table" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Telefone</th>
+                            <th>Endereço Principal</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+                <p id="loading-message" class="info-message">Carregando locais...</p>
+                <p id="no-data-message" class="info-message" style="display:none;">Nenhum local encontrado.</p>
+            </section>
+        </main>
+    </div>
+
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/locais.js"></script>
+    <script>
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            // Animação de saída
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => {
+                localStorage.removeItem('adminToken');
+                window.location.href = 'login.html';
+            }, 300);
+        });
+
+        // Adiciona a funcionalidade de limpar/cancelar edição
+        document.getElementById('cancel-edit-btn-local').addEventListener('click', () => {
+             const form = document.getElementById('local-form');
+             form.reset();
+             document.getElementById('local-id').value = '';
+             document.querySelector('#local-form h3').textContent = 'Adicionar Novo Local';
+             document.getElementById('cancel-edit-btn-local').style.display = 'none';
+        });
+
+        // Adicionando a animação de entrada do conteúdo principal
+        document.addEventListener('DOMContentLoaded', function() {
+            const mainContent = document.querySelector('.dashboard-content');
+            if (mainContent) {
+                mainContent.style.opacity = '0';
+                mainContent.style.transform = 'translateY(20px)';
+                mainContent.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+
+                // Força a animação de entrada no carregamento da página
+                setTimeout(() => {
+                    mainContent.style.opacity = '1';
+                    mainContent.style.transform = 'translateY(0)';
+                }, 50);
+            }
+        });
+    </script>
+</body>
+</html>
